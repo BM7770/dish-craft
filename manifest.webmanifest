@@ -1,0 +1,14 @@
+{
+  "name": "Dish Craft",
+  "short_name": "Dish Craft",
+  "description": "Receitas por categoria, com cronômetro em cada passo, forno e troca de ingredientes.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FFF6EC",
+  "theme_color": "#FDE6D2",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

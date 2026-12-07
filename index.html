@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FDE6D2">
+  <title>Dish Craft</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // aplica tema e tamanho do texto antes de desenhar a página (evita piscar)
+    document.documentElement.dataset.tema = localStorage.getItem('tema') || 'claro';
+    document.documentElement.dataset.texto = localStorage.getItem('texto') || 'normal';
+    document.documentElement.classList.add('abrindo'); // abertura com o logo
+  </script>
+</head>
+<body>
+  <!-- Abertura: o logo aparece primeiro e depois some, revelando o site -->
+  <div id="abertura" class="abertura-logo" aria-hidden="true">
+    <img class="logo-claro" src="logo-claro.png" alt="">
+    <img class="logo-escuro" src="logo-escuro.png" alt="">
+  </div>
+  <!-- Textos com data-i18n são preenchidos pelo js/i18n.js no idioma escolhido -->
+  <header class="topo">
+    <a href="#/" class="marca"><img class="logo-claro" src="logo-claro.png" alt="Dish Craft" width="58" height="52"><img class="logo-escuro" src="logo-escuro.png" alt="Dish Craft" width="58" height="52"></a>
+    <form id="form-busca" class="busca" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      <input id="campo-busca" type="search" data-i18n-ph="busca_ph" autocomplete="off">
+    </form>
+    <div class="menu-area">
+      <button id="btn-menu" class="btn-menu" type="button" aria-expanded="false" aria-controls="menu" data-i18n-label="menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7L20 7M4 12L20 12M4 17L20 17"/></svg>
+      </button>
+      <nav id="menu" class="menu" hidden>
+        <div class="menu-vista" id="menu-principal">
+          <a href="#/favoritos" data-i18n="salvas"></a>
+          <button type="button" id="btn-config" data-i18n="ajustes"></button>
+          <button type="button" id="btn-idioma" class="menu-sub" aria-controls="menu-idiomas">
+            <span data-i18n="idioma"></span>
+            <span class="menu-atual"><span id="idioma-atual"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span>
+          </button>
+          <a href="#/sobre" data-i18n="sobre"></a>
+        </div>
+        <!-- Escolha de idioma: abre no lugar do menu principal -->
+        <div class="menu-vista" id="menu-idiomas" hidden>
+          <button type="button" class="menu-voltar" id="btn-menu-voltar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span data-i18n="voltar_menu"></span>
+          </button>
+          <p class="menu-titulo" id="titulo-idiomas" data-i18n="idioma"></p>
+          <div class="lista-idiomas" role="group" aria-labelledby="titulo-idiomas">
+            <button type="button" data-lang="pt" lang="pt">Português</button>
+            <button type="button" data-lang="en" lang="en">English</button>
+            <button type="button" data-lang="es" lang="es">Español</button>
+            <button type="button" data-lang="fr" lang="fr">Français</button>
+            <button type="button" data-lang="ru" lang="ru">Русский</button>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="cats-faixa">
+    <button type="button" class="rolar" data-dir="-1" data-i18n-label="rolar_esq" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <nav id="barra-categorias" class="barra-categorias" data-i18n-label="categorias_nav"></nav>
+    <button type="button" class="rolar" data-dir="1" data-i18n-label="rolar_dir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+
+  <main id="conteudo" tabindex="-1"></main>
+
+  <!-- Rodapé discreto em todas as páginas -->
+  <footer class="rodape">
+    <a class="rod-compartilhe" href="#/compartilhar" data-i18n="rod_compartilhe"></a>
+    <div class="rod-links">
+      <button type="button" id="btn-topo" data-i18n="rod_topo"></button>
+      <a href="#/" data-i18n="voltar"></a>
+      <a href="#/sobre" data-i18n="sobre"></a>
+    </div>
+  </footer>
+
+  <!-- Cronômetros ativos (flutuante) -->
+  <aside id="painel-timers" class="painel-timers" aria-live="polite" hidden></aside>
+
+  <!-- Substituições -->
+  <dialog id="dlg-sub" class="dialogo">
+    <form method="dialog">
+      <h2 id="sub-titulo"></h2>
+      <div id="sub-corpo"></div>
+      <button class="btn" data-i18n="fechar"></button>
+    </form>
+  </dialog>
+
+  <!-- Escolher cronômetro -->
+  <dialog id="dlg-timer" class="dialogo">
+    <form method="dialog" id="form-timer">
+      <h2 data-i18n="iniciar_crono"></h2>
+      <div id="timer-passos"></div>
+      <label class="campo"><span data-i18n="dlg_timer_livre"></span>
+        <span class="linha">
+          <input id="timer-min" type="number" min="1" max="600" value="10" inputmode="numeric" data-i18n-label="minutos">
+          <button class="btn primario" value="livre" data-i18n="iniciar"></button>
+        </span>
+      </label>
+      <menu class="linha"><button class="btn" value="cancel" data-i18n="fechar"></button></menu>
+    </form>
+  </dialog>
+
+  <!-- Ajustes -->
+  <dialog id="dlg-config" class="dialogo">
+    <form method="dialog" id="form-config">
+      <h2 data-i18n="ajustes"></h2>
+      <label class="campo"><span data-i18n="cfg_tema"></span>
+        <select id="cfg-tema">
+          <option value="claro" data-i18n="tema_claro"></option>
+          <option value="escuro" data-i18n="tema_escuro"></option>
+          <option value="auto" data-i18n="tema_auto"></option>
+        </select>
+      </label>
+      <label class="campo"><span data-i18n="cfg_texto"></span>
+        <select id="cfg-texto">
+          <option value="normal" data-i18n="texto_normal"></option>
+          <option value="grande" data-i18n="texto_grande"></option>
+        </select>
+      </label>
+      <label class="campo"><span data-i18n="cfg_unidade"></span>
+        <select id="cfg-unidade">
+          <option value="C">Celsius (°C)</option>
+          <option value="F">Fahrenheit (°F)</option>
+        </select>
+      </label>
+      <label class="campo campo-check">
+        <input id="cfg-tela" type="checkbox">
+        <span><span data-i18n="cfg_tela"></span><small data-i18n="cfg_tela_dica"></small></span>
+      </label>
+      <menu class="linha">
+        <button class="btn" value="cancel" data-i18n="cancelar"></button>
+        <button class="btn primario" value="ok" data-i18n="salvar_aj"></button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="data/categorias.js"></script>
+  <script src="data/receitas.js"></script>
+  <script src="data/receitas-extra.js"></script>
+  <script src="data/substituicoes.js"></script>
+  <script src="js/fontes.js"></script>
+  <script src="js/traducao.js"></script>
+  <script src="js/timers.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
