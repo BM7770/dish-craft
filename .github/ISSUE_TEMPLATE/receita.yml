@@ -1,0 +1,98 @@
+# Formulário que a comunidade usa para enviar receitas.
+# Cada envio vira uma "issue" com o rótulo "aguardando aprovação".
+# Para publicar no site, a dona/o dono do repositório adiciona o rótulo "aprovada".
+name: Enviar uma receita
+description: Compartilhe uma receita sua com a comunidade do Dish Craft
+title: "Receita: "
+labels: ["receita", "aguardando aprovação"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por compartilhar! Depois de enviada, a receita passa por uma revisão rápida antes de aparecer no site.
+  - type: input
+    id: nome
+    attributes:
+      label: Nome da receita
+      placeholder: "Ex.: Bolo de fubá da vó"
+    validations:
+      required: true
+  - type: dropdown
+    id: categoria
+    attributes:
+      label: Categoria
+      options:
+        - Carnes / Carne bovina
+        - Carnes / Carne suína
+        - Carnes / Cordeiro e cabrito
+        - Aves / Frango
+        - Aves / Peru e pato
+        - Peixes e frutos do mar / Peixes
+        - Peixes e frutos do mar / Camarão e frutos do mar
+        - Peixes e frutos do mar / Bacalhau
+        - Massas / Macarrão
+        - Massas / Lasanha e forno
+        - Massas / Nhoque e risoto
+        - Sobremesas / Bolos e tortas
+        - Sobremesas / Docinhos e biscoitos
+        - Sobremesas / Pudins e cremes
+        - Vegetariano e vegano / Saladas
+        - Vegetariano e vegano / Pratos vegetarianos
+        - Vegetariano e vegano / Veganos
+        - Sopas e caldos / Sopas
+        - Entradas e acompanhamentos / Entradas
+        - Entradas e acompanhamentos / Acompanhamentos
+        - Café da manhã e lanches / Café da manhã
+        - Café da manhã e lanches / Lanches e salgados
+    validations:
+      required: true
+  - type: input
+    id: porcoes
+    attributes:
+      label: Porções
+      placeholder: "Ex.: 8"
+  - type: input
+    id: tempo
+    attributes:
+      label: Tempo total (minutos)
+      placeholder: "Ex.: 50"
+  - type: input
+    id: forno
+    attributes:
+      label: Temperatura do forno (°C)
+      description: Deixe em branco se a receita não vai ao forno.
+      placeholder: "Ex.: 180"
+  - type: textarea
+    id: ingredientes
+    attributes:
+      label: Ingredientes
+      description: Um ingrediente por linha.
+      placeholder: |
+        2 xícaras de fubá
+        3 ovos
+        1 xícara de leite
+    validations:
+      required: true
+  - type: textarea
+    id: preparo
+    attributes:
+      label: Modo de preparo
+      description: Um passo por linha. Se um passo tiver tempo (ex.: "asse por 40 minutos"), o site cria o cronômetro sozinho.
+      placeholder: |
+        Pré-aqueça o forno a 180 °C.
+        Bata tudo no liquidificador.
+        Asse por 40 minutos.
+    validations:
+      required: true
+  - type: textarea
+    id: foto
+    attributes:
+      label: Foto
+      description: Arraste uma foto do prato para esta caixa (opcional).
+  - type: checkboxes
+    id: autorizacao
+    attributes:
+      label: Autorização
+      options:
+        - label: Esta receita é minha (ou tenho permissão para compartilhar) e concordo que ela seja publicada no site.
+          required: true

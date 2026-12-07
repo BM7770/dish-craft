@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#F7A86E"/>
+  <rect x="48" y="48" width="416" height="416" rx="28" fill="#FFF6EC"/>
+  <g fill="#E8854A">
+    <path d="M48 76a28 28 0 0 1 28-28h70a98 98 0 0 1-98 98z"/>
+    <path d="M464 76a28 28 0 0 0-28-28h-70a98 98 0 0 0 98 98z"/>
+    <path d="M48 436a28 28 0 0 0 28 28h70a98 98 0 0 0-98-98z"/>
+    <path d="M464 436a28 28 0 0 1-28 28h-70a98 98 0 0 1 98-98z"/>
+    <g transform="translate(256 256)">
+      <ellipse cy="-74" rx="34" ry="66"/><ellipse cy="74" rx="34" ry="66"/>
+      <ellipse cx="-74" rx="66" ry="34"/><ellipse cx="74" rx="66" ry="34"/>
+    </g>
+  </g>
+  <circle cx="256" cy="256" r="30" fill="#F6BE4F"/>
+</svg>
