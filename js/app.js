@@ -113,7 +113,7 @@
   function card(r) {
     const src = r.img ? r.img + (r.img.includes('themealdb.com') ? '/medium' : '') : '';
     const lang = window.I18N.atual();
-    const info = (r.fonte === 'comunidade' ? `<span class="selo-comunidade">${t('da_comunidade')}</span>` : '') + (r.idioma && r.idioma !== lang && !r.tempo
+    const info = (r.fonte === 'comunidade' ? `<span class="selo-comunidade">${t('da_comunidade')}</span>` : '') + (r.fonte !== 'comunidade' && r.idioma && r.idioma !== lang && !r.tempo
       ? `<span>${t('em_' + r.idioma)}</span>`
       : [r.tempo ? `<span>${fmtMin(r.tempo)}</span>` : '', r.forno ? `<span class="quente">${t('forno_x', { t: C.fmtTemp(r.forno.temp) })}</span>` : ''].join(''));
     // Receita sem foto própria do prato: o card mostra a inicial (e os principais ingredientes, se houver)
@@ -263,18 +263,56 @@
     </article>`;
   }
 
-  // Página "Compartilhe sua receita": explica o envio e abre o formulário no GitHub
+  // Página "Compartilhe sua receita": formulário no próprio site; o envio termina no GitHub, já preenchido
+  const LIMITE_LINK = 7500; // o GitHub recusa endereços com mais de ~8 mil caracteres
   function compartilhar() {
-    const link = window.Fontes.linkEnviar();
-    main.innerHTML = `<article class="sobre compartilhar">
-      <header class="cabeca-simples"><h1>${t('comp_t')}</h1></header>
+    const topo = (titulo) => `<header class="cabeca-simples"><h1>${titulo}</h1></header>`;
+    if (!window.Fontes.podeEnviar()) {
+      main.innerHTML = `<article class="sobre compartilhar">${topo(t('comp_t'))}<p class="aviso">${t('comp_sem_repo')}</p></article>`;
+      return;
+    }
+    const d = JSON.parse(sessionStorage.getItem('rascunho') || '{}'); // o que já foi escrito não se perde ao sair da página
+    const v = (k) => esc(d[k] || '');
+    const numero = (k, min, max) => `<label class="campo">${t('f_' + k)}<input name="${k}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${v(k)}"></label>`;
+    main.innerHTML = `<article class="sobre compartilhar">${topo(t('comp_t'))}
       <p>${t('comp_p1')}</p>
-      <ol class="comp-passos">${t('comp_passos').map((p) => `<li>${esc(p)}</li>`).join('')}</ol>
-      ${link
-        ? `<p class="dica">${t('comp_conta')}</p>
-           <a class="btn primario" href="${esc(link)}" target="_blank" rel="noopener">${t('comp_btn')}</a>`
-        : `<p class="aviso">${t('comp_sem_repo')}</p>`}
-    </article>`;
+      <form id="form-receita" class="form-receita">
+        <label class="campo">${t('f_titulo')}<input name="titulo" required maxlength="100" value="${v('titulo')}" placeholder="${esc(t('f_titulo_ph'))}"></label>
+        <label class="campo">${t('f_desc')}<textarea name="descricao" rows="2" maxlength="300" placeholder="${esc(t('f_desc_ph'))}">${v('descricao')}</textarea></label>
+        <label class="campo">${t('f_cat')}<select name="categoria" required><option value="">${t('f_cat_ph')}</option>
+          ${window.CATEGORIAS.map((c) => `<optgroup label="${esc(catNome(c))}">${c.subs.map((s) => {
+            const valor = c.nome + ' / ' + s.nome;
+            return `<option value="${esc(valor)}" ${d.categoria === valor ? 'selected' : ''}>${esc(subNome(s))}</option>`;
+          }).join('')}</optgroup>`).join('')}</select></label>
+        <label class="campo">${t('f_ing')}<small>${t('f_ing_dica')}</small><textarea name="ingredientes" rows="6" required placeholder="${esc(t('f_ing_ph'))}">${v('ingredientes')}</textarea></label>
+        <label class="campo">${t('f_preparo')}<small>${t('f_preparo_dica')}</small><textarea name="preparo" rows="8" required placeholder="${esc(t('f_preparo_ph'))}">${v('preparo')}</textarea></label>
+        <div class="campos-curtos">${numero('porcoes', 1, 200)}${numero('tempo', 1, 2880)}${numero('forno', 50, 300)}</div>
+        <label class="campo campo-check"><input type="checkbox" required><span>${t('f_aut')}</span></label>
+        <p class="dica">${t('comp_conta')}</p>
+        <p class="form-erro" role="alert" hidden>${t('f_longa')}</p>
+        <button class="btn primario">${t('f_continuar')}</button>
+      </form></article>`;
+    const form = $('#form-receita');
+    const dados = () => Object.fromEntries(new FormData(form));
+    form.oninput = () => sessionStorage.setItem('rascunho', JSON.stringify(dados()));
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const link = window.Fontes.linkEnviar({ ...dados(), idioma: window.I18N.atual() });
+      const longa = link.length > LIMITE_LINK;
+      form.querySelector('.form-erro').hidden = !longa;
+      if (longa) return;
+      window.open(link, '_blank', 'noopener');
+      main.innerHTML = `<article class="sobre compartilhar">${topo(t('f_fim_t'))}
+        <ol class="comp-passos">${t('f_fim').map((p) => `<li>${esc(p)}</li>`).join('')}</ol>
+        <div class="linha">
+          <a class="btn primario" href="${esc(link)}" target="_blank" rel="noopener">${t('f_abrir')}</a>
+          <button class="btn" id="btn-editar">${t('f_voltar')}</button>
+          <button class="btn btn-leve" id="btn-outra">${t('f_outra')}</button>
+        </div></article>`;
+      window.scrollTo(0, 0);
+      $('#btn-editar').onclick = compartilhar;
+      $('#btn-outra').onclick = () => { sessionStorage.removeItem('rascunho'); compartilhar(); };
+    };
   }
 
   function naoEncontrado() { main.innerHTML = `<p class="vazio">${t('nao_existe')} <a href="#/">${t('voltar')}</a></p>`; }
@@ -398,7 +436,7 @@
   // Título, ingredientes e passos da receita aberta; o botão alterna com o texto original
   async function traduzirReceita(r, lang) {
     const status = $('#trad-status');
-    const nos = [main.querySelector('.r-titulo h1'), ...main.querySelectorAll('.ingredientes label span'), ...main.querySelectorAll('.passos li > p')];
+    const nos = [main.querySelector('.r-titulo h1'), ...main.querySelectorAll('.r-descricao'), ...main.querySelectorAll('.ingredientes label span'), ...main.querySelectorAll('.passos li > p')];
     const originais = nos.map((n) => n.textContent);
     status.hidden = false; status.textContent = t('traduzindo');
     try {
@@ -436,8 +474,8 @@
       [t('forno'), r.forno ? C.fmtTemp(r.forno.temp) : t('nao_usa')],
       r.area && [t('origem'), r.area],
     ].filter(Boolean);
-    const credito = { wikibooks: t('credito_wb'), edamam: t('credito_ed'), acervo: t('credito_rn'), comunidade: t('credito_cm', { a: r.autor || '' }) }[r.fonte];
-    const aviso = [r.idioma === 'en' && lang !== 'en' ? t('aviso_en') : (r.idioma !== lang ? t('aviso_pt') : ''), credito].filter(Boolean).join(' ');
+    const credito = { wikibooks: t('credito_wb'), edamam: t('credito_ed'), acervo: t('credito_rn'), comunidade: esc(t('credito_cm', { a: r.autor || '' })) }[r.fonte];
+    const aviso = [r.fonte === 'comunidade' ? (r.idioma !== lang ? t('aviso_cm') : '') : r.idioma === 'en' && lang !== 'en' ? t('aviso_en') : (r.idioma !== lang ? t('aviso_pt') : ''), credito].filter(Boolean).join(' ');
     const nomeFonte = r.linkNome || (r.link ? new URL(r.link).hostname.replace(/^www\./, '') : '');
 
     main.innerHTML = `
@@ -449,6 +487,7 @@
           <div class="r-titulo">
             <nav class="trilha"><a href="#/">${t('inicio')}</a>${cat ? ` / <a href="#/cat/${cat.id}">${esc(catNome(cat))}</a>` : ''}${sub ? ` / <a href="#/cat/${cat.id}/${sub.id}">${esc(subNome(sub))}</a>` : ''}</nav>
             <h1>${esc(r.titulo)}</h1>
+            ${r.descricao ? `<p class="r-descricao">${esc(r.descricao)}</p>` : ''}
             <dl class="fatos">${fatos.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
             ${aviso ? `<p class="aviso">${aviso}</p>` : ''}
             <p class="trad-status" id="trad-status" hidden></p>
