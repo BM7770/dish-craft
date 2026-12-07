@@ -10,11 +10,11 @@ node server.js
 
 Depois abra http://localhost:5173.
 
-## Publicar no GitHub Pages
+## Site publicado
 
-1. Crie um repositório no GitHub (por exemplo `receita`) e envie esta pasta para ele, na branch `main`.
-2. No repositório, abra **Settings → Pages** e, em **Source**, escolha **GitHub Actions**.
-3. A cada envio para `main`, o arquivo `.github/workflows/pages.yml` publica a pasta `public/`. O endereço fica parecido com `https://SEU-USUARIO.github.io/receita/`.
+O site está em https://bm7770.github.io/dish-craft/.
+
+A cada envio para a branch `main`, `.github/workflows/pages.yml` copia a pasta `public/` para a branch `gh-pages`, que o GitHub Pages mostra no site (**Settings → Pages → Deploy from a branch → gh-pages**).
 
 ## Ativar as receitas da comunidade
 

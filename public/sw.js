@@ -1,5 +1,5 @@
 // Service worker: deixa o app instalável e funcionando offline (receitas da casa + receitas já abertas).
-const VERSAO = 'dishcraft-v19';
+const VERSAO = 'dishcraft-v20';
 const BASE = ['./', 'index.html', 'styles.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo-claro.png', 'logo-escuro.png', 'config.js', 'js/i18n.js',
   'data/categorias.js', 'data/receitas.js', 'data/receitas-extra.js', 'data/substituicoes.js', 'js/fontes.js', 'js/traducao.js', 'js/timers.js', 'js/app.js'];
 

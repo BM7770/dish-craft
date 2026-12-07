@@ -1,4 +1,5 @@
-# Publica a pasta public/ no GitHub Pages a cada envio para a branch principal.
+# A cada envio para a main, copia a pasta public/ para a branch gh-pages,
+# que é a branch que o GitHub Pages mostra no site.
 name: Publicar site
 
 on:
@@ -7,25 +8,17 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v5
         with:
-          path: public
-      - id: deploy
-        uses: actions/deploy-pages@v4
+          fetch-depth: 0
+      - run: git push --force origin "$(git subtree split --prefix=public HEAD):refs/heads/gh-pages"
