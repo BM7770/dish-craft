@@ -1,0 +1,24 @@
+# Cria os rótulos usados para receber e aprovar as receitas da comunidade.
+# Roda quando este arquivo muda ou manualmente, na aba Actions.
+name: Criar rótulos
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/rotulos.yml]
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  rotulos:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          gh label create "receita" --color F7A86E --description "Receita enviada pela comunidade" --force
+          gh label create "aguardando aprovação" --color F6BE4F --description "Ainda não aparece no site" --force
+          gh label create "aprovada" --color 2E9E5B --description "Aparece no site" --force
