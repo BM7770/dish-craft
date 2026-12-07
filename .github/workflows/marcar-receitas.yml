@@ -1,0 +1,21 @@
+# Toda receita enviada pelo formulário do site chega como "Receita: ..."
+# e ganha os rótulos "receita" e "aguardando aprovação".
+name: Marcar receitas novas
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  marcar:
+    if: startsWith(github.event.issue.title, 'Receita:')
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh issue edit "$NUMERO" --add-label "receita" --add-label "aguardando aprovação"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMERO: ${{ github.event.issue.number }}

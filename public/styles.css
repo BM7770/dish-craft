@@ -304,6 +304,13 @@ main#conteudo { padding-bottom: 24px; }
 }
 
 .selo-comunidade { color: var(--laranja); }
+.form-receita { max-width: 720px; }
+.form-receita .campo textarea { padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--linha); background: var(--superficie); color: inherit; font: 400 16px/1.5 var(--texto); resize: vertical; }
+.form-receita .campo input:not([type="checkbox"]), .form-receita .campo select { background: var(--superficie); width: 100%; }
+.form-receita .campo-check { font-weight: 400; }
+.campos-curtos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 16px; }
+.form-erro { color: var(--brasa-texto); font-weight: 700; }
+.r-descricao { max-width: 60ch; margin: -10px 0 18px; color: var(--suave); }
 .comp-passos { max-width: 62ch; padding-left: 1.3em; margin: 0 0 20px; }
 .comp-passos li { margin-bottom: 10px; font-size: 1.05rem; }
 .comp-passos li::marker { color: var(--titulo); font-weight: 800; }

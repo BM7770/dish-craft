@@ -329,14 +329,19 @@
       campos[semAcento(rotulo.trim())] = resto.join('\n').trim().replace(/^_No response_$/i, '');
     });
     const campo = (inicio) => { const k = Object.keys(campos).find((x) => x.startsWith(inicio)); return k ? campos[k] : ''; };
-    const linhas = (s) => s.split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim()).filter(Boolean);
+    const linhas = (s) => s.split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim()).filter((l) => l && !ehImagem(l));
     const [cat, sub] = categoriaPorNome(campo('categoria'));
     const foto = campo('foto');
-    const mImg = foto.match(/!\[[^\]]*\]\((\S+?)\)/) || foto.match(/src="([^"]+)"/) || foto.match(/(https:\/\/\S+)/);
+    // a foto pode ter sido solta em qualquer ponto do texto, não só no fim
+    const imagem = (s) => s.match(/!\[[^\]]*\]\((\S+?)\)/) || s.match(/<img[^>]+src="([^"]+)"/);
+    const ehImagem = (l) => !!imagem(l);
+    const mImg = imagem(String(issue.body || '')) || foto.match(/(https:\/\/\S+)/);
+    const idioma = campo('idioma').toLowerCase();
     const passos = linhas(campo('modo de preparo')).map(passoDe);
     const tempForno = parseInt(campo('temperatura do forno'), 10);
     return {
-      id: 'cm-' + issue.number, fonte: 'comunidade', idioma: 'pt',
+      id: 'cm-' + issue.number, fonte: 'comunidade', idioma: window.I18N.IDIOMAS[idioma] ? idioma : 'pt',
+      descricao: linhas(campo('descricao')).join(' '),
       titulo: campo('nome da receita') || issue.title.replace(/^Receita:\s*/i, ''),
       cat, sub, img: mImg ? mImg[1] : null,
       porcoes: parseInt(campo('porcoes'), 10) || undefined, tempo: parseInt(campo('tempo'), 10) || null,
@@ -473,7 +478,16 @@
       return locais.find((r) => r.id === id) || null;
     },
     comunidade,
-    linkEnviar: () => ghPronto() ? `https://github.com/${encodeURIComponent(gh().dono)}/${encodeURIComponent(gh().repositorio)}/issues/new?template=receita.yml` : null,
+    podeEnviar: ghPronto,
+    // Monta a página "nova issue" do GitHub já preenchida. Os rótulos ### são os que lerIssue entende.
+    linkEnviar(d) {
+      const limpo = (s) => String(s || '').replace(/\r/g, '').replace(/^\s*#+\s*/gm, '').trim();
+      const campos = [['Nome da receita', d.titulo], ['Descrição', d.descricao], ['Categoria', d.categoria], ['Porções', d.porcoes], ['Tempo total (minutos)', d.tempo],
+        ['Temperatura do forno (°C)', d.forno], ['Ingredientes', d.ingredientes], ['Modo de preparo', d.preparo], ['Idioma', d.idioma]];
+      const corpo = campos.filter(([, v]) => limpo(v)).map(([k, v]) => `### ${k}\n\n${limpo(v)}\n\n`).join('') + '### Foto\n\n';
+      return `https://github.com/${encodeURIComponent(gh().dono)}/${encodeURIComponent(gh().repositorio)}/issues/new?`
+        + new URLSearchParams({ title: 'Receita: ' + limpo(d.titulo), body: corpo });
+    },
     temChaves: () => !!chaveSpoon() || !!(chaveEd().id && chaveEd().key),
   };
 })();

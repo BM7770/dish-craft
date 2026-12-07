@@ -16,18 +16,12 @@ O site está em https://bm7770.github.io/dish-craft/.
 
 A cada envio para a branch `main`, `.github/workflows/pages.yml` copia a pasta `public/` para a branch `gh-pages`, que o GitHub Pages mostra no site (**Settings → Pages → Deploy from a branch → gh-pages**).
 
-## Ativar as receitas da comunidade
+## Receitas da comunidade
 
-1. Em `public/config.js`, preencha `dono` (seu usuário do GitHub) e `repositorio` (o nome do repositório).
-2. No repositório, abra **Issues → Labels** e crie o rótulo **aprovada**.
-3. Pronto: o botão "Enviar receita" (rodapé ou página "Compartilhe sua receita") abre o formulário em `.github/ISSUE_TEMPLATE/receita.yml`.
-
-Como funciona:
-
-- Quem envia precisa de uma conta gratuita do GitHub. Cada envio vira uma *issue* com o rótulo "aguardando aprovação".
-- Para publicar, abra a issue e adicione o rótulo **aprovada**. A receita aparece no site na categoria escolhida, com o selo "Da comunidade".
-- Para tirar do site, remova o rótulo **aprovada** (ou feche a issue e remova o rótulo).
-- O site lê as receitas aprovadas pela API pública do GitHub, sem chave. Essa API aceita 60 consultas por hora por visitante, o que basta para uso normal.
+- A pessoa preenche o formulário em "Compartilhe sua receita", no próprio site. No final, o GitHub abre com a receita já escrita e ela confirma em **Create** (precisa de conta gratuita do GitHub).
+- `.github/workflows/marcar-receitas.yml` coloca os rótulos "receita" e "aguardando aprovação".
+- Para publicar, adicione o rótulo **aprovada** na issue. Para tirar do site, remova o rótulo.
+- O usuário e o repositório ficam em `public/config.js`.
 
 ## Fontes de receitas
 
